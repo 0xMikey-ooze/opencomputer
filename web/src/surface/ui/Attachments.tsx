@@ -141,12 +141,12 @@ export function MessageImage({ a, sending, alt }: { a: ItemAttachment; sending: 
     <>
       <button
         type="button"
-        className={cn(IMAGE_BOX, 'outline-none focus-visible:focus-ring')}
+        className={cn(IMAGE_BOX, 'bg-muted/40 outline-none focus-visible:focus-ring')}
         title={a.name}
         aria-label={`Open ${a.name}`}
         onClick={() => setOpen(true)}
       >
-        <img src={url} alt={alt ?? a.name} loading="lazy" decoding="async" className="size-full object-cover" />
+        <img src={url} alt={alt ?? a.name} loading="lazy" decoding="async" className="size-full object-contain" />
         {sending && a.upload !== 'ready' && <Progress a={a} />}
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

@@ -130,20 +130,19 @@ export function Composer({
             </Tip>
           </>
         )}
-        <div className="min-w-0 flex-1">{tools}</div>
-        {onElsewhere && (
-          <Tip label={ids.length ? 'Files cannot go elsewhere yet' : 'Not for this thread: a model picks one, or starts one'}>
+        <div className="min-w-0 flex-1 overflow-hidden">{tools}</div>
+        {onElsewhere && ready && ids.length === 0 && (
+          <Tip label="Send this to another thread (or start a new one automatically)">
             <Button
               variant="ghost"
               size="sm"
-              className="text-muted-foreground h-7 px-2 text-xs font-normal"
-              disabled={!ready || ids.length > 0}
+              className="text-muted-foreground h-7 shrink-0 px-2 text-xs font-normal whitespace-nowrap"
               onClick={() => {
                 surface.setDraft(draftKey, '')
                 onElsewhere(text.trim())
               }}
             >
-              Elsewhere
+              Route elsewhere
             </Button>
           </Tip>
         )}

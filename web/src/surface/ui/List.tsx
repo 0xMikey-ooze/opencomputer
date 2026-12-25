@@ -127,7 +127,10 @@ function TopRow({ t, open, kids, dim }: { t: ThreadView; open: boolean; kids: bo
           {t.title}
         </span>
         {line && (
-          <span className="text-muted-foreground block truncate text-xs leading-[1.0625rem]">
+          <span
+            className="text-muted-foreground block truncate text-xs leading-[1.0625rem]"
+            title={line}
+          >
             {line}
           </span>
         )}
@@ -216,8 +219,12 @@ function LooseLabel() {
   // Dropped here, a thread goes out to the top.
   const drop = useDrop(null, (sid) => surface.place(sid, null))
   return (
-    <div className={cn(SEC, 'rounded-md', drop.over && 'bg-row-selected')} {...drop.props}>
-      Loose
+    <div
+      className={cn(SEC, 'rounded-md', drop.over && 'bg-row-selected')}
+      title="Standalone tasks — drag a sub-task here to move it out of a project"
+      {...drop.props}
+    >
+      Quick tasks
     </div>
   )
 }
@@ -269,7 +276,7 @@ function rowsOf(list: ListView, s: Shown): Row[] {
     rows.push({ kind: 'top', key: `t:${t.id}`, t, open, kids, dim })
     if (open) under(t.id, 1)
   }
-  if (list.things.length) rows.push({ kind: 'sec', key: 'sec:things', label: 'Things' })
+  if (list.things.length) rows.push({ kind: 'sec', key: 'sec:things', label: 'Projects' })
   for (const t of list.things) top(t)
   if (list.loose.length) rows.push({ kind: 'loose', key: 'sec:loose' })
   for (const t of list.loose) top(t, true)

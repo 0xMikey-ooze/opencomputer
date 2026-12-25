@@ -65,21 +65,21 @@ export function Toasts() {
 
 // Spec section 12.
 const KEYS: [string, string[]][] = [
-  ['Move in the list', ['J', 'K']],
-  ['Home', ['⌘⇧H']],
-  ['New thread', ['⌘⇧O']],
-  ['Start from anywhere', ['⌘K']],
-  ['Reply', ['⌘R']],
-  ['Done', ['⌘E']],
-  ['Merge the pull request, when a thread suggests done', ['⌘⇧M']],
-  ['Undo', ['⌘Z']],
-  ['Review changes', ['Space']],
-  ['Summary or full diff, in a review', ['⌘⇧F']],
-  ['Inspect: every thread, raw', ['⌘I']],
-  ['Hide or show the list', ['[']],
-  ['Hide or show the side column, on a thread', [']']],
-  ['Close one layer', ['Esc']],
-  ['This sheet', ['?']],
+  ['Move through sidebar', ['J', 'K']],
+  ['Go to Home', ['⌘⇧H']],
+  ['New task', ['⌘⇧O']],
+  ['Search or start anywhere', ['⌘K']],
+  ['Focus reply box', ['⌘R']],
+  ['Mark thread done', ['⌘E']],
+  ['Merge pull request', ['⌘⇧M']],
+  ['Undo last action', ['⌘Z']],
+  ['Review code changes', ['Space']],
+  ['Toggle summary or full diff', ['⌘⇧F']],
+  ['View raw activity log', ['⌘I']],
+  ['Toggle sidebar', ['[']],
+  ['Toggle details panel', [']']],
+  ['Close overlay or dialog', ['Esc']],
+  ['Show keyboard shortcuts', ['?']],
 ]
 
 export function KeysSheet() {

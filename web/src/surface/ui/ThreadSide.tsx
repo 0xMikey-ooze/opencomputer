@@ -109,7 +109,7 @@ export function ThreadSide({
             {I.back}
           </Button>
           <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate px-1 font-medium">
-            {view === 'device' ? <DeviceLabel /> : view === 'doc' ? 'Doc' : thread.thing ? 'In this thing' : 'In this thread'}
+            {view === 'device' ? <DeviceLabel /> : view === 'doc' ? 'Project notes' : thread.thing ? 'Project overview' : 'Thread details'}
           </span>
           <Tip
             label={
@@ -150,14 +150,14 @@ function Sections({ thread, side }: { thread: ThreadView; side: SideOf }) {
   return (
     <div className="flex-1 overflow-y-auto pr-3 pb-4 pl-1.5">
       {side.needs.length > 0 && (
-        <Section title="Needs you" count={side.needs.length}>
+        <Section title="Needs your input" count={side.needs.length}>
           {side.needs.map((r) => (
             <Need key={`${r.kind}:${r.id}`} r={r} here={thread.id} />
           ))}
         </Section>
       )}
       {side.under && (
-        <Section title="Threads">
+        <Section title="Sub-tasks">
           {under.open.map((t) => (
             <Child key={t.id} t={t} />
           ))}
@@ -192,11 +192,11 @@ function Sections({ thread, side }: { thread: ThreadView; side: SideOf }) {
         </Section>
       )}
       {(side.made.length > 0 || side.doc) && (
-        <Section title="Made">
+        <Section title="Outputs">
           {side.doc && (
             <button type="button" className={ROW} onClick={() => surface.openDoc()}>
               <span className="text-muted-foreground flex-none">{I.doc}</span>
-              <span className="min-w-0 flex-1 truncate">Doc</span>
+              <span className="min-w-0 flex-1 truncate">Project notes</span>
             </button>
           )}
           {side.made.map(({ result: r, from }) => {
@@ -237,7 +237,13 @@ function Child({ t, end }: { t: ThreadView; end?: ReactNode }) {
   const surface = useSurface()
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <button type="button" className={cn(ROW, 'flex-1')} onClick={() => surface.openThread(t.id)} data-mark={t.mark ?? ''}>
+      <button
+        type="button"
+        className={cn(ROW, 'flex-1')}
+        title={t.title}
+        onClick={() => surface.openThread(t.id)}
+        data-mark={t.mark ?? ''}
+      >
         <span className="flex w-2.5 flex-none justify-center">
           <Mk mark={t.mark} small />
         </span>
@@ -263,6 +269,7 @@ function Need({ r, here }: { r: derive.NeedsYouRow; here: string }) {
     <button
       type="button"
       className={ROW}
+      title={text}
       onClick={() => surface.openThread(r.threadId, { at: r.atSeq, call: r.atCall })}
     >
       <span className="flex w-2.5 flex-none justify-center">
