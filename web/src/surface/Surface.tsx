@@ -136,8 +136,8 @@ function Shell({
           <div className="flex min-h-0 flex-1 max-[700px]:flex-col">
             <aside
               className={cn(
-                'bg-sidebar relative flex w-68 flex-none flex-col border-r select-none max-[700px]:max-h-[42%] max-[700px]:min-h-0 max-[700px]:w-full max-[700px]:flex-1 max-[700px]:border-r-0 max-[700px]:border-b',
-                listHidden && '-ml-68 max-[700px]:ml-0 max-[700px]:hidden',
+                'bg-sidebar relative flex w-72 flex-none flex-col border-r select-none max-[700px]:max-h-[42%] max-[700px]:min-h-0 max-[700px]:w-full max-[700px]:flex-1 max-[700px]:border-r-0 max-[700px]:border-b',
+                listHidden && '-ml-72 max-[700px]:ml-0 max-[700px]:hidden',
               )}
             >
               <div
@@ -148,14 +148,32 @@ function Shell({
               >
                 {/* The window's own buttons sit at the left in the Mac app. */}
                 {desktop && <span className="flex-1" />}
-                {account && (
+                {account ? (
                   <div className="flex min-w-0 flex-1 items-center">
                     {account}
                   </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => surface.openHome()}
+                    className="text-strong hover:text-foreground focus-visible:focus-ring flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left text-sm font-semibold tracking-tight outline-none"
+                  >
+                    <span className="bg-primary text-primary-foreground flex size-5 flex-none items-center justify-center rounded-[5px] text-[11px] font-bold">
+                      OC
+                    </span>
+                    <span className="truncate">OpenComputer</span>
+                  </button>
                 )}
                 {sideButton}
               </div>
               <HomeAndNew />
+              <Button
+                variant="ghost"
+                className="text-muted-foreground hover:bg-row-hover mx-2 mb-1.5 min-h-8 justify-start gap-2.5 px-2.5 font-normal max-[700px]:min-h-11"
+                onClick={() => surface.setPalette(true)}
+              >
+                {I.search}Search or jump<Kbd className="ml-auto">⌘K</Kbd>
+              </Button>
               {ready ? <List /> : <div className="flex-1" />}
               {!listHidden && (
                 <AppUpdatePill className="mx-3 mb-2 self-start" />
@@ -180,7 +198,7 @@ function Shell({
                   <Tip
                     label={
                       <>
-                        Inspect <Kbd>⌘I</Kbd>
+                        Activity log <Kbd>⌘I</Kbd>
                       </>
                     }
                   >
@@ -188,22 +206,22 @@ function Shell({
                       variant="ghost"
                       size="icon-sm"
                       className="text-muted-foreground"
-                      aria-label="Inspect"
+                      aria-label="Activity log"
                       onClick={() => surface.host.inspect?.(loc.thread)}
                     >
                       {I.inspect}
                     </Button>
                   </Tip>
                 )}
-                <Tip label="Light or dark">
+                <Tip label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     className="text-muted-foreground"
-                    aria-label="Theme"
+                    aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
                     onClick={() => setDark(!dark)}
                   >
-                    {I.theme}
+                    {dark ? I.sun : I.moon}
                   </Button>
                 </Tip>
                 <Tip

@@ -36,6 +36,9 @@ export function Home() {
   const list = useList()
   const clear =
     !home.needsYou.length && !home.suggested.length && !home.toLookAt.length
+  const runningCount = [...list.things, ...list.loose].filter(
+    (t) => t.mark === 'working',
+  ).length
   // The question and the examples are for a person with no threads yet. For
   // anyone else, nothing waiting is one line.
   const first =
@@ -54,15 +57,15 @@ export function Home() {
       <div
         className={cn(
           MEASURE,
-          'flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto pt-[max(8vh,2rem)] pb-6 max-[700px]:pt-12',
+          'flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto pt-[max(6vh,1.75rem)] pb-6 max-[700px]:pt-12',
         )}
       >
         {first ? (
           // No threads yet: a word and work to start with, just over the box.
           <div className="mt-auto flex flex-col gap-3">
-            <h2 className="text-center text-xl font-semibold tracking-tight">
-              What are you working on?
-            </h2>
+            <h1 className="text-strong text-center text-2xl font-semibold tracking-tight">
+              What would you like to work on?
+            </h1>
             <Examples />
           </div>
         ) : clear ? (
@@ -71,23 +74,48 @@ export function Home() {
           </div>
         ) : (
           <>
-            <Section title="Needs you" count={home.needsYou.length}>
+            <div className="flex flex-col gap-2">
+              <h1 className="text-strong text-xl font-semibold tracking-tight">
+                Workspace overview
+              </h1>
+              <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
+                {runningCount > 0 && (
+                  <span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 tabular-nums">
+                    <Mk mark="working" small />
+                    {runningCount} running
+                  </span>
+                )}
+                {home.needsYou.length > 0 && (
+                  <span className="bg-status-pending-bg text-status-pending inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium tabular-nums">
+                    <Mk mark="needs" small />
+                    {home.needsYou.length} {home.needsYou.length === 1 ? 'needs' : 'need'} your input
+                  </span>
+                )}
+                {home.suggested.length > 0 && (
+                  <span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 tabular-nums">
+                    <span className="text-status-running [&_svg]:size-3">{I.check}</span>
+                    {home.suggested.length} ready to wrap up
+                  </span>
+                )}
+              </div>
+            </div>
+            <Section title="Needs your input" count={home.needsYou.length}>
               {home.needsYou.length ? (
-                <div className={LIST}>
+                <div className={cn(LIST, 'bg-card overflow-hidden rounded-xl border')}>
                   {home.needsYou.map((r) => (
                     <NeedsYou key={`${r.kind}:${r.id}`} r={r} />
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground flex items-center gap-2 px-3.5 text-sm">
-                  <span className="[&_svg]:size-4">{I.check}</span>
-                  Nothing needs you.
+                <p className="text-muted-foreground bg-card flex items-center gap-2 rounded-xl border px-3.5 py-3 text-sm">
+                  <span className="text-status-running [&_svg]:size-4">{I.check}</span>
+                  Nothing waiting on you right now.
                 </p>
               )}
             </Section>
             {home.suggested.length > 0 && (
-              <Section title="Suggested" count={home.suggested.length}>
-                <div className={LIST}>
+              <Section title="Ready to wrap up" count={home.suggested.length}>
+                <div className={cn(LIST, 'bg-card overflow-hidden rounded-xl border')}>
                   {home.suggested.map((r) => (
                     <Suggested key={r.proposal.id} r={r} />
                   ))}
@@ -95,8 +123,8 @@ export function Home() {
               </Section>
             )}
             {home.toLookAt.length > 0 && (
-              <Section title="Since you were last here">
-                <div className={LIST}>
+              <Section title="Recent updates">
+                <div className={cn(LIST, 'bg-card overflow-hidden rounded-xl border')}>
                   {home.toLookAt.map((r) => (
                     <LookAt key={r.topId} r={r} />
                   ))}
@@ -105,7 +133,7 @@ export function Home() {
             )}
             {surface.host.hotkey && (
               <p className="text-muted-foreground/70 text-center text-xs">
-                From any other app: {surface.host.hotkey}.
+                Quick capture from any app: {surface.host.hotkey}
               </p>
             )}
           </>
@@ -157,7 +185,7 @@ function Box() {
     <Composer
       draftKey="new"
       placeholder={
-        target ? `Tell ${target.title || 'it'}…` : 'A question, a fix, or something bigger'
+        target ? `Message ${target.title || 'this project'}…` : 'Describe a task, bug fix, or question…'
       }
       className={COMPOSER}
       // The start box is its composer: New lands in it.
@@ -170,17 +198,19 @@ function Box() {
         surface.toast({ text: `Sent to ${target.title || 'the thread'}` })
       }}
       tools={
-        <div className="flex min-w-0 flex-wrap items-center gap-1">
+        <div className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto [scrollbar-width:none]">
           {things.length > 0 && (
             <Select
               value={target?.id ?? 'new'}
               onValueChange={(v) => surface.setScope(v === 'new' ? null : v)}
+              ariaLabel="Destination project"
+              title="Start a new task or send to an existing project"
               options={[
-                { value: 'new', label: 'New thread' },
+                { value: 'new', label: 'New task' },
                 { separator: true },
                 ...things.map((t) => ({ value: t.id, label: t.title || 'Untitled' })),
               ]}
-              className="text-muted-foreground hover:bg-hover hover:text-foreground h-7 w-auto max-w-48 border-transparent px-2 text-xs whitespace-nowrap"
+              className="text-muted-foreground hover:bg-hover hover:text-foreground h-7 w-auto max-w-44 shrink-0 border-transparent px-2 text-xs whitespace-nowrap"
               onEscapeKeyDown={oneLayer}
             />
           )}
@@ -214,24 +244,26 @@ function Examples() {
     (a) => a.charAt(0).toUpperCase() + a.slice(1),
   )
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <p className="text-muted-foreground text-center text-sm">
-        No need to say what kind of thing it is.
-        {surface.host.hotkey && ` From any other app: ${surface.host.hotkey}.`}
+        Just describe what you need — OpenComputer figures out the steps.
+        {surface.host.hotkey && ` Quick capture: ${surface.host.hotkey}.`}
       </p>
-      {asks.map((ask) => (
-        <button
-          key={ask}
-          type="button"
-          className="border-border bg-card text-foreground hover:bg-muted focus-visible:ring-ring/50 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors outline-none focus-visible:ring-3"
-          onClick={() => {
-            trackSuggestionUsed(repoConnected)
-            surface.setDraft('new', ask)
-          }}
-        >
-          {ask}
-        </button>
-      ))}
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {asks.map((ask) => (
+          <button
+            key={ask}
+            type="button"
+            className="border-border bg-card text-foreground hover:bg-muted focus-visible:ring-ring/50 rounded-xl border px-3.5 py-3 text-left text-sm leading-snug transition-colors outline-none focus-visible:ring-3"
+            onClick={() => {
+              trackSuggestionUsed(repoConnected)
+              surface.setDraft('new', ask)
+            }}
+          >
+            {ask}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

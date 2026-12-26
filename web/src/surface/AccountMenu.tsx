@@ -47,7 +47,8 @@ export function AccountMenu({
   const orgs = user?.orgs ?? []
   const org = orgs.find((o) => o.isActive)
   const who = user?.email ?? ''
-  const initial = ((org?.name ?? who) || '?').charAt(0).toUpperCase()
+  const handle = who.split('@')[0]
+  const initial = ((handle || org?.name) || '?').charAt(0).toUpperCase()
   const go = (path: string) => () => {
     void navigate(path)
     onNavigate?.()
@@ -59,16 +60,26 @@ export function AccountMenu({
         <button
           type="button"
           aria-label="Open account menu"
+          title={org?.name ? `${handle || who} · ${org.name}` : who}
           className={cn(
             'hover:bg-hover focus-visible:focus-ring flex min-h-11 min-w-11 items-center gap-2 rounded-md text-left outline-none',
-            compact ? 'size-11 justify-center p-0' : '-ml-1 p-1',
+            compact ? 'size-11 justify-center p-0' : '-ml-1 px-1.5 py-1',
           )}
         >
-          <span className="bg-pressed text-foreground flex size-11 shrink-0 items-center justify-center rounded-full text-xs font-medium">
+          <span className="bg-pressed text-strong flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
             {initial}
           </span>
           {compact ? null : (
-            <span className="min-w-0 truncate">{who.split('@')[0]}</span>
+            <span className="min-w-0 leading-tight">
+              <span className="text-foreground block truncate text-sm font-medium">
+                {handle}
+              </span>
+              {org?.name && (
+                <span className="text-faint block truncate text-[11px]">
+                  {org.name}
+                </span>
+              )}
+            </span>
           )}
         </button>
       </DropdownMenuTrigger>

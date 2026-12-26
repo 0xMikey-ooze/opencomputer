@@ -228,19 +228,25 @@ function Step({ step, thread, onTurn, inset }: { step: NextStep; thread: ThreadV
             title={o.then ?? undefined}
             onClick={() => surface.answerNeed(need.id, { option: i })}
           >
-            {o.label}
+            <span>{o.label}</span>
+            {need.recommend === i && (
+              <span className="bg-primary-foreground/20 text-primary-foreground ml-1.5 rounded-full px-1.5 py-px text-[11px] font-medium">
+                Recommended
+              </span>
+            )}
           </Button>
         ))}
-        <div className="flex items-center empty:hidden">
+        <div className="flex items-center gap-1 empty:hidden">
           {of > 1 && (
-            <Tip label="Next question">
+            <Tip label="Show next question">
               <Button
-                variant="ghost"
-                className="text-faint text-meta h-8 gap-0.5 px-2 font-normal tabular-nums pointer-coarse:min-h-11"
+                variant="secondary"
+                size="xs"
+                className="text-muted-foreground h-7 gap-1 rounded-full px-2.5 font-medium tabular-nums pointer-coarse:min-h-11"
                 aria-label={`Question ${at + 1} of ${of}. Show the next`}
                 onClick={() => onTurn(thread.needs[(at + 1) % of].id)}
               >
-                {at + 1} of {of}
+                Question {at + 1} of {of}
                 {I.chevR}
               </Button>
             </Tip>
@@ -363,14 +369,28 @@ export function Tray({ thread, step: next, onTurn }: { thread: ThreadView; step:
       </section>
     )
 
+  const trayLabel =
+    step?.kind === 'need'
+      ? 'Needs your input'
+      : step?.kind === 'merge'
+        ? 'Ready to merge'
+        : step?.kind === 'proposal'
+          ? 'Suggested next step'
+          : 'Current status'
+
   return (
-    <section aria-label="Where it stands" className={FRAME} data-tray="open">
-      <div className="grid gap-5 px-4 py-4">
+    <section aria-label={trayLabel} className={FRAME} data-tray="open">
+      <div className="grid gap-4 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2 pr-7">
+          <span className="text-faint text-xs font-medium tracking-wide uppercase">
+            {trayLabel}
+          </span>
+        </div>
         {blocks.length > 0 && (
           <div className="-m-1 max-h-[45dvh] overflow-y-auto overscroll-contain p-1">
             <div id={id} className={cn('grid gap-4 select-text', behind !== null && 'opacity-70')}>
               {blocks.map((b, i) => (
-                <div key={i} className={cn('min-w-0', i === 0 && 'pr-8', i > 0 && !all && '@max-[480px]:hidden')}>
+                <div key={i} className={cn('min-w-0', i > 0 && !all && '@max-[480px]:hidden')}>
                   <BlockView block={b} />
                 </div>
               ))}
@@ -393,7 +413,7 @@ export function Tray({ thread, step: next, onTurn }: { thread: ThreadView; step:
             )}
           </div>
         )}
-        {step && <Step step={step} thread={thread} onTurn={onTurn} inset={!blocks.length} />}
+        {step && <Step step={step} thread={thread} onTurn={onTurn} inset={false} />}
       </div>
       {line && (
         <Tip label="Collapse">
@@ -401,7 +421,7 @@ export function Tray({ thread, step: next, onTurn }: { thread: ThreadView; step:
             ref={control}
             variant="ghost"
             size="icon-sm"
-            className="text-faint hover:text-foreground absolute top-3.5 right-2 aria-expanded:not-hover:bg-transparent after:absolute pointer-coarse:after:-inset-2"
+            className="text-faint hover:text-foreground absolute top-2.5 right-2 aria-expanded:not-hover:bg-transparent after:absolute pointer-coarse:after:-inset-2"
             aria-label="Collapse"
             aria-expanded
             onClick={fold(true)}

@@ -21,12 +21,12 @@ export function InspectLink(at: InspectAt) {
   if (at.label)
     return (
       <Button variant="ghost" size="xs" className="text-muted-foreground -ml-2 self-start" onClick={go}>
-        {I.inspect}Open in Inspect
+        {I.inspect}View activity log
       </Button>
     )
   return (
-    <Tip label="Open in Inspect">
-      <Button variant="ghost" size="icon-sm" className="text-muted-foreground max-[700px]:hidden" aria-label="Open in Inspect" onClick={go}>
+    <Tip label="View raw activity log">
+      <Button variant="ghost" size="icon-sm" className="text-muted-foreground max-[700px]:hidden" aria-label="View raw activity log" onClick={go}>
         {I.inspect}
       </Button>
     </Tip>

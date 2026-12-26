@@ -19,6 +19,8 @@ export function Select({
   placeholder,
   disabled,
   className,
+  ariaLabel,
+  title,
   onEscapeKeyDown,
 }: {
   value: string
@@ -31,6 +33,8 @@ export function Select({
   placeholder?: string
   disabled?: boolean
   className?: string
+  ariaLabel?: string
+  title?: string
   // For a screen with its own Escape handling, to close only the menu.
   onEscapeKeyDown?: (e: KeyboardEvent) => void
 }) {
@@ -42,6 +46,8 @@ export function Select({
     >
       <SelectPrimitive.Trigger
         id={id}
+        aria-label={ariaLabel}
+        title={title}
         data-slot="select-trigger"
         className={cn(
           'border-input focus-visible:focus-ring data-placeholder:text-muted-foreground flex h-8 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-2.5 text-sm transition-colors duration-150 outline-none disabled:cursor-not-allowed disabled:opacity-50',
