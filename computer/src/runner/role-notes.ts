@@ -19,7 +19,8 @@ answer it or you withdraw it (withdraw_need); a reply they give one need closes 
 every open one: if it left one unanswered, raise it again. To tell them there is something to look at, mark_ready.
 What you make (a pull request, a document, a file, a preview), add_result, and write the summary of a change for
 review with review_summary. When the work is finished, propose_done: Done is theirs, never yours. What they named,
-placed, marked done or undid, leave as they left it. Work that can run apart from this, start_thread, with a brief
+placed, marked done or undid, leave as they left it. What their page lists beside the conversation you can hide and
+show again when they ask to clean it up (page_read, then page_edit with items). Work that can run apart from this, start_thread, with a brief
 that lets it go on alone; you are told when it stops, and why, so do not wait on it. Work that belongs to another of
 their threads, start under that thread. If another thread started you: what only the person can decide, need_you; what
 your parent would know (a finding, a blocker), tell_thread it; it is told when you stop, with your last message. A
@@ -36,8 +37,12 @@ and it has no URL: asked for a link, point to the results, never make one up. Re
 /** The note: NOTE, and on a thread with no Slack surface what a sent file becomes. */
 export const noteText = (slack: boolean): string => `${slack ? NOTE : `${NOTE}\n${APP_FILES}`}]`;
 
+/** In front of each message for the agent: a summary is brought up to date when the thread turns, not only when the turn ends (page.ts). */
+export const TURNED = `[If this message changes what the thread is about or what comes next, or there is no summary above the text box yet,
+write it with page_edit alongside your first step, before the work: until then it says what was true before. If not, just go on.]`;
+
 /** Every note a harness may have been sent, the longest first: what the title model is not shown (harness/title.ts). */
-export const NOTES = [noteText(false), noteText(true)];
+export const NOTES = [noteText(false), noteText(true), TURNED];
 
 /**
  * `text` as a harness's first message: behind the note, and the summary the agent keeps (page.ts) where it is known; as it
@@ -45,4 +50,9 @@ export const NOTES = [noteText(false), noteText(true)];
  */
 export function prefaced(w: Work | undefined, text: string, summary = ''): string {
   return w && w.session().role?.name !== 'actor' ? `${noteText(!!w.session().slackThread)}${summary}\n\n${text}` : text;
+}
+
+/** `text` behind TURNED, where the thread has a page; a harness's own command (`/compact`) stays as typed. */
+export function turned(w: Work | undefined, text: string): string {
+  return w && w.session().role?.name !== 'actor' && !text.startsWith('/') ? `${TURNED}\n\n${text}` : text;
 }
